@@ -40,4 +40,4 @@ transform/**/logs/
 *.log
 
 # Documentation 
-fpl-pipeline-foundations.md
+markdown-documentation/*
