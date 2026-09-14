@@ -1,0 +1,43 @@
+# --- Python ---
+__pycache__/
+*.py[cod]
+*.egg-info/
+.eggs/
+.venv/
+venv/
+
+# --- uv ---
+# (uv.lock should generally be committed for reproducibility — not ignored)
+
+# --- Environment / secrets ---
+.env
+.env.*
+!.env.example
+
+# --- DuckDB ---
+*.duckdb
+*.duckdb.wal
+
+# --- Data ---
+data/
+!data/.gitkeep
+
+# --- dbt ---
+transform/**/target/
+transform/**/dbt_packages/
+transform/**/logs/
+.dbt/
+
+# --- Notebooks ---
+.ipynb_checkpoints/
+
+# --- OS / editor ---
+.DS_Store
+.vscode/
+.idea/
+
+# --- Logs ---
+*.log
+
+# Documentation 
+fpl-pipeline-foundations.md
