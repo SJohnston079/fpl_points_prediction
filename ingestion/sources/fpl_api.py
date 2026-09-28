@@ -3,6 +3,11 @@ import json
 from datetime import datetime, timezone
 
 
+from pathlib import Path
+
+print(Path.cwd())
+
+
 fpl_api_base = 'https://fantasy.premierleague.com/api'
 
 endpoints = {
@@ -40,16 +45,32 @@ def get_fpl_json(url):
     }
     
     return {
-        "content": r.raw,
+        "content": r.content,
         "metadata": metadata
     }
 
 
-responses = []
 
 
 
 # 'chips', 'events', 'game_settings', 'game_config', 'phases', 'teams', 'total_players', 'element_stats', 'element_types', 'elements'
+
+BASE_PATH = Path("C:\\Users\\User\\Documents\\Coding_projects\\FPL\\fpl_points_prediction")
+
+def draft_json_writer(response_dict, filename):
+
+    write_time = datetime.today().strftime("%Y-%m-%d_%H-%M-%S")
+    dirpath = BASE_PATH / "data" / 'raw' / "fpi_api" / f'{write_time}_batch'
+    dirpath.mkdir(parents=True, exist_ok=True)
+
+    filepath = dirpath / filename
+
+    with open(filepath, 'w') as f:
+        json_string = json.dumps(
+            response_dict['json_content'],
+            indent=4
+            )
+        f.write(json_string)
 
 
 
@@ -60,3 +81,12 @@ def orchestrator():
     url = f'{fpl_api_base}/bootstrap-static'
 
     bootstrap = get_fpl_json(url)
+
+    # parse to json
+    bootstrap['json_content'] = json.loads(bootstrap['content'])
+
+    draft_json_writer(bootstrap, 'bootstrap_static.json')
+
+
+
+orchestrator()
