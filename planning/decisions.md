@@ -1,0 +1,27 @@
+2026-09-14: Monorepo for the whole project (ingestion, dbt, forecasting, orchestration).
+
+2026-09-14: DuckDB file path kept as a simple fixed constant for now, not a setting —revisit if a second (e.g. cloud) environment is actually added.
+
+2026-09-14: Orchestrator choice (Airflow vs. Dagster) left open until Phase 4.
+
+2026-09-14: Adopting GitHub Issues as a lightweight, as-you-go capture habit — not planned in advance, not a full backlog system.
+
+2026-09-14: Phase 1 scope is raw FPL bootstrap ingestion only, correctly batched with no overwrites. dbt staging models deferred to Phase 2.
+
+2026-09-14: Config split: schemas/loader (code) separate from per-source meta.yml / schema.yml (data), one subfolder per source under config/sources/.
+
+2026-09-14: Config loaded once at run entry point and passed explicitly to functions, rather than re-read from within each module.
+
+2026-09-30: Ingestion runs in fail-fast mode — any failure during a batch immediately raises an error and aborts the batch, rather than continuing with partial data. Chosen to keep orchestrator retry semantics simple (a retry always re-attempts a clean, complete batch).
+
+2026-09-30: Each ingested file is written to disk immediately as it's fetched. File-level metadata (url, status_code, timestamps, file size, checksum) is accumulated in memory during the batch and written once, atomically, as a single `manifest.json` in the same directory as that batch's data files — not appended incrementally to disk. This keeps the manifest's presence a reliable, all-or-nothing signal (see below).
+
+2026-09-30: `manifest.json` is the standard filename for this file, matching common industry convention for combined batch/file-manifest metadata.
+
+2026-09-30: The presence of `manifest.json` in a batch folder is the sole indicator that the batch completed successfully — no separate `_COMPLETE`/status field is needed inside the file itself. A crashed or partial batch simply never produces a `manifest.json`, regardless of what raw data files exist alongside it. Downstream readers (e.g. dbt) should never treat a batch folder as valid without checking for this file first.
+
+2026-09-30: The manifest schema has no per-file success/failure field. Because ingestion is fail-fast (see above), a `manifest.json` that exists at all only ever contains fully-successful file entries by construction — there is no partial-success state to represent.
+
+2026-09-30: Orchestration granularity — the general principle is: bundle into one task whatever must succeed or fail together atomically; split into separate tasks whatever can succeed or fail independently. Under this principle, each data source's ingestion (fetch all its files, then write its manifest) stays a single atomic task, while different sources become separate tasks from each other, so one source's failure doesn't block or force a retry of an already-successful source. Exact task boundaries and orchestrator choice (Airflow vs. Dagster) remain open, to be settled in Phase 4.
+
+2026-09-30: Raw ingestion writes each batch to a temporary/staging location first, then atomically renames the entire batch folder into its permanent location in `data/raw/` as the final step — this is a single atomic directory rename, not a file-by-file move. A batch that crashes partway leaves an incomplete folder only in the temp location, never in permanent raw storage, so there's no cleanup process needed for failed batches in the real data — the temp location itself can be wiped indiscriminately on startup, since nothing there is meant to be trusted. Exact name for this temporary location is still open — "staging" is already used for the dbt layer, so a different term is needed to avoid confusion between the two.

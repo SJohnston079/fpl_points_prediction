@@ -1,0 +1,17 @@
+{
+  "batch_id": "Some programatically generated batch id",
+  "source_name": "name of the source",
+  "completed_at": "batch level metric stating when the ingestion completed",
+  "file_log": [
+        {
+            "file_name": "The name of the file",
+            "url": "url data is gathered from",
+            "status_code": "The api status code returned",
+            "fetch_started_at": "The time the file request started",
+            "fetch_completed_at": "The time the data was",
+            "file_size_bytes": "The file size in bytes",
+            "checksum": "Hash of the raw data, for verification of changes"
+        }
+  ]
+        
+}
