@@ -1,6 +1,7 @@
 import requests
 import json
 from datetime import datetime, timezone
+import hashlib
 
 
 from pathlib import Path
@@ -27,66 +28,154 @@ endpoints = {
     #'me/':False
 }
 
-def get_fpl_json(url):
+from dataclasses import dataclass
+@dataclass
+class RequestResult:
+    response: requests.Response
+    fetch_started_at: datetime
+    fetch_completed_at: datetime
 
-    fetched_at = datetime.now(timezone.utc)
-    r = requests.get(url, timeout=30)
-    response_at = datetime.now(timezone.utc)
 
-    r.raise_for_status()
+def perform_api_request(url, timeout = 10):
+
+
+    fetch_started_at = datetime.now(tz=timezone.utc)
+    response = requests.get(url, timeout=timeout)
+    fetch_completed_at = datetime.now(tz=timezone.utc)
+
+    response.raise_for_status()
+
+    result = RequestResult(
+        response=response,
+        fetch_started_at=fetch_started_at,
+        fetch_completed_at=fetch_completed_at
+    )
+
+    return result
+
+
+
+def build_file_metadata(api_result, file_name):
+
+    response = api_result.response
+    file_size_bytes=len(response.content)
+    hash_object = hashlib.sha256(response.content)
+    checksum = hash_object.hexdigest()
 
     metadata = {
-        "status_code":r.status_code,
-        "reason":r.reason,
-        "headers": r.headers,
-        "request_started_at":fetched_at,
-        "response_received_at":response_at,
-        "url":r.url
+        "file_name": file_name,
+        "url": response.url,
+        "status_code": response.status_code,
+        "fetch_started_at": datetime.isoformat(api_result.fetch_started_at),
+        "fetch_completed_at": datetime.isoformat(api_result.fetch_completed_at),
+        "file_size_bytes": file_size_bytes,
+        "checksum": checksum
     }
     
-    return {
-        "content": r.content,
-        "metadata": metadata
-    }
-
-
+    return metadata
 
 
 
 # 'chips', 'events', 'game_settings', 'game_config', 'phases', 'teams', 'total_players', 'element_stats', 'element_types', 'elements'
 
 BASE_PATH = Path("C:\\Users\\User\\Documents\\Coding_projects\\FPL\\fpl_points_prediction")
+DATA_PATH = BASE_PATH / 'data'
 
-def draft_json_writer(response_dict, filename):
+def prepare_file_path(source_name, batch_name, file_name):
 
-    write_time = datetime.today().strftime("%Y-%m-%d_%H-%M-%S")
-    dirpath = BASE_PATH / "data" / 'raw' / "fpi_api" / f'{write_time}_batch'
-    dirpath.mkdir(parents=True, exist_ok=True)
+    dir_path = DATA_PATH / 'tmp' / source_name / batch_name
+    dir_path.mkdir(parents=True, exist_ok=True)
+    file_path = dir_path / file_name
 
-    filepath = dirpath / filename
+    return file_path
+    
 
-    with open(filepath, 'w') as f:
-        json_string = json.dumps(
-            response_dict['json_content'],
-            indent=4
-            )
-        f.write(json_string)
+def write_json(dict_obj, file_path):
 
-
-
-# temp orchestrator
-def orchestrator():
-
-    # get bootstrap-static
-    url = f'{fpl_api_base}/bootstrap-static'
-
-    bootstrap = get_fpl_json(url)
-
-    # parse to json
-    bootstrap['json_content'] = json.loads(bootstrap['content'])
-
-    draft_json_writer(bootstrap, 'bootstrap_static.json')
+    with open(file_path, 'w') as f:
+        json.dump(dict_obj, f, indent=4)
 
 
+# TEMP metadata definers
+def prepare_batch_manifest(batch_id, source_name):
 
-orchestrator()
+    manifest = {
+        "batch_id": batch_id,
+        "source_name": source_name,
+        "completed_at": None,
+        "file_log": []
+    }
+
+    return manifest
+
+
+# TEMP orchestrator
+def orchestrator(source_name):
+
+    # 0) Generate Batch_id (currently hard coding)
+    batch_id = 1
+    batch_name = f"batch_{batch_id}"
+
+    # 1) Get batch manifest schema
+    manifest_dict = prepare_batch_manifest(
+        batch_id,
+        source_name=source_name
+    )
+    
+    # 2) Extract Data
+    file_name = 'bootstrap_static'
+    file_identifier = 'bootstrap-static'
+    url = f'{fpl_api_base}/{file_identifier}/'
+
+    # LOOP
+    # 2a) API Request
+    api_result = perform_api_request(url)
+
+    # 2b) Parse API Request
+    response_content = api_result.response.content
+    file_metadata = build_file_metadata(
+        api_result=api_result,
+        file_name=file_name
+    )
+
+    # checking it is valid json
+    json.loads(response_content)
+
+    # 2c) Save File Onto Disk
+    file_path = prepare_file_path(
+        source_name = source_name,
+        batch_name = batch_name,
+        file_name = f'{file_name}.json'
+    )
+
+    with open(file_path, 'wb') as f:
+        f.write(response_content)
+
+    # 2d) Append File Metadata to Manifest
+    manifest_dict['file_log'].append(file_metadata)
+
+    # 3) Finalise manifest (add the complete time)
+    completed_at = datetime.now(tz=timezone.utc)
+    manifest_dict['completed_at'] = datetime.isoformat(completed_at)
+
+    # 4) Output to disk
+    manifest_path = prepare_file_path(
+        source_name=source_name,
+        batch_name=batch_name,
+        file_name='manifest.json'
+    )
+    write_json(
+        dict_obj=manifest_dict,
+        file_path=manifest_path
+    )
+
+    # 5) Move To Raw Folder
+    tmp_batch_datapath = DATA_PATH / 'tmp' / source_name / batch_name
+    raw_batch_datapath = DATA_PATH / 'raw' / source_name / batch_name
+    raw_batch_datapath.parent.mkdir(parents=True, exist_ok=True) # ensuring the directory exists
+    tmp_batch_datapath.rename(raw_batch_datapath)
+
+
+orchestrator(
+    source_name = "fpl_api"
+)

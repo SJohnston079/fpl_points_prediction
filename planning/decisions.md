@@ -25,3 +25,11 @@
 2026-09-30: Orchestration granularity — the general principle is: bundle into one task whatever must succeed or fail together atomically; split into separate tasks whatever can succeed or fail independently. Under this principle, each data source's ingestion (fetch all its files, then write its manifest) stays a single atomic task, while different sources become separate tasks from each other, so one source's failure doesn't block or force a retry of an already-successful source. Exact task boundaries and orchestrator choice (Airflow vs. Dagster) remain open, to be settled in Phase 4.
 
 2026-09-30: Raw ingestion writes each batch to a temporary/staging location first, then atomically renames the entire batch folder into its permanent location in `data/raw/` as the final step — this is a single atomic directory rename, not a file-by-file move. A batch that crashes partway leaves an incomplete folder only in the temp location, never in permanent raw storage, so there's no cleanup process needed for failed batches in the real data — the temp location itself can be wiped indiscriminately on startup, since nothing there is meant to be trusted. Exact name for this temporary location is still open — "staging" is already used for the dbt layer, so a different term is needed to avoid confusion between the two.
+
+2026-10-05: Writes the batch to data/temp/'<source>'/<batch_id>/. Thus all we need to do is rename "temp" to "raw".
+
+2026-10-05: Raw files are written to disk unmodified (`response.content` as bytes, no `.json()` parsing or re-serialization), preserving byte-for-byte fidelity with what the source actually returned.
+
+2026-10-05: File extension/type is decided by the calling source-specific fetcher (e.g. passing `'bootstrap_static.json'` as the filename), not inferred or chosen by the generic path/writer utilities, which stay content-agnostic.
+
+2026-10-05: Checksum algorithm is SHA-256 — chosen over BLAKE2b specifically because SHA-256 is natively callable in DuckDB SQL with no extension required, which matters if DuckDB itself is ever used to independently verify a file against its manifest entry.
