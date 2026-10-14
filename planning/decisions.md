@@ -33,3 +33,9 @@
 2026-10-05: File extension/type is decided by the calling source-specific fetcher (e.g. passing `'bootstrap_static.json'` as the filename), not inferred or chosen by the generic path/writer utilities, which stay content-agnostic.
 
 2026-10-05: Checksum algorithm is SHA-256 — chosen over BLAKE2b specifically because SHA-256 is natively callable in DuckDB SQL with no extension required, which matters if DuckDB itself is ever used to independently verify a file against its manifest entry.
+
+2026-10-12: Will likely need to use the wayback machine to get historical game scoring rules. Has an API. Not a priority right now though. Just wanted to note
+
+2026-10-12: Duckdb is just an analytics engine. I plan to have a warehouse.duckdb file inside of data/warehouse
+
+2026-10-12: dbt requires a profiles.yml file to hold connection details. Generally is recommended to keep out of repos, but for my personal project, it does not currently matter. (or if it is in repos, dyanmically adding content from a .env file). Profiles.yml defines the 
