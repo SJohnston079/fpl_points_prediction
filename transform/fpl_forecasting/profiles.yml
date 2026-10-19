@@ -1,7 +1,0 @@
-fpl_forecasting:  
-  target: dev  # Default target to use
-  outputs:
-    dev: # Development environment (target name)
-      type: duckdb
-      path: data/warehouse/fpl_forecasting.duckdb
-      threads: 5

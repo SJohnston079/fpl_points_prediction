@@ -7,6 +7,7 @@ requires-python = ">=3.12"
 dependencies = [
     "dbt-duckdb>=1.11.0",
     "duckdb>=1.5.5",
+    "pandas>=3.0.6",
     "pydantic>=2.13.5",
     "requests>=2.34.2",
 ]
@@ -14,4 +15,5 @@ dependencies = [
 [dependency-groups]
 dev = [
     "nbstripout>=0.9.1",
+    "ipykernel>=7.4.0",
 ]

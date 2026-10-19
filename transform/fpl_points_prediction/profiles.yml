@@ -1,0 +1,13 @@
+fpl_points_prediction:
+  outputs:
+    dev:
+      type: duckdb
+      path: "{{ env_var('FPL_POINTS_PREDICTION_PROJECT_PATH') }}/data/warehouse/dev.duckdb"
+      threads: 4
+
+    prod:
+      type: duckdb
+      path: "{{ env_var('FPL_POINTS_PREDICTION_PROJECT_PATH') }}/data/warehouse/prod.duckdb"
+      threads: 4
+
+  target: dev
