@@ -2,17 +2,19 @@ sources:
   - name: fpl_api
     description: One output file from FPL API. Is a json file, that contains information for multiple separate tables
     meta: 
-      external_location: "{{ env_var('FPL_POINTS_PREDICTION_PROJECT_PATH') }}/data/raw/fpl_api/batch_1/bootstrap_static.json"
+      external_location: "{{ env_var('FPL_POINTS_PREDICTION_PROJECT_PATH') }}/data/raw/fpl_api/batch_3/bootstrap_static.json"
     tables:
       - name: bootstrap_static
-      
-      
-      #- teams 
-      #- events 
-      #- element_types 
-      #- element_stats 
-      #- game_settings
-      #- game_config 
-      #- phases 
-      #- chips
-      #- total_players
+        description: |
+          The bootstrap_static JSON file is a heavily nested data structure containing multiple distinct tables.
+          Tables:
+            - elements: ...
+            - teams: ...
+            - events: 
+            - element_types: ...
+            - element_stats: ...
+            - game_settings: ...
+            - game_config: ...
+            - phases: ...
+            - chips: ...
+            - total_players: ...

@@ -34,8 +34,6 @@
 
 2026-10-05: Checksum algorithm is SHA-256 — chosen over BLAKE2b specifically because SHA-256 is natively callable in DuckDB SQL with no extension required, which matters if DuckDB itself is ever used to independently verify a file against its manifest entry.
 
-2026-10-12: Will likely need to use the wayback machine to get historical game scoring rules. Has an API. Not a priority right now though. Just wanted to note
+2026-10-12: The DuckDB database lives at data/warehouse/warehouse.duckdb (gitignored), in its own folder so each folder in data/ maps to one trust level: raw is irreplaceable, temp is scratch, warehouse is rebuildable. Rule: everything in the warehouse must be regenerable by re-running the pipeline over raw, so nothing should exist only there.
 
-2026-10-12: Duckdb is just an analytics engine. I plan to have a warehouse.duckdb file inside of data/warehouse
-
-2026-10-12: dbt requires a profiles.yml file to hold connection details. Generally is recommended to keep out of repos, but for my personal project, it does not currently matter. (or if it is in repos, dyanmically adding content from a .env file). Profiles.yml defines the 
+2026-10-12: dbt connects to DuckDB through profiles.yml (adapter type plus the path to the database file). Committing it is fine here because a DuckDB profile holds no credentials. The usual advice to keep profiles out of repos is about secrets. If a secret ever appears, read it via env_var() rather than writing it in the file. dbt reads the process environment and does not load .env files itself.
