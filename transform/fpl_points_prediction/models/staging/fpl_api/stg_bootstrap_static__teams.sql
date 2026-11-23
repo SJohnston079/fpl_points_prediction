@@ -10,7 +10,7 @@ renamed as (
         -- ids
         cast(id as varchar)	as team_id,
         cast(code as varchar) as team_code,
-        cast(pulse_id as varchar),
+        cast(pulse_id as varchar) as pulse_id,
 
          -- strings
         name as team_name,
