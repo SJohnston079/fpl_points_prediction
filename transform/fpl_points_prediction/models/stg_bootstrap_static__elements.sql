@@ -1,89 +1,89 @@
-WITH 
+with 
 
-bootstrap_static_elements AS (
-    SELECT unnest(elements, max_depth := 2)
-    FROM {{ source('fpl_api', 'bootstrap_static') }}
+bootstrap_static_elements as (
+    select unnest(elements, max_depth := 2)
+    from {{ source('fpl_api', 'bootstrap_static') }}
 ),
 
-renamed AS (
-    SELECT 
+renamed as (
+    select 
         -- Identification Variables
-        CAST(id AS VARCHAR) AS player_id,
-        CAST(code AS VARCHAR) AS player_code, -- I believe this is the more stable identifier
-        CAST(opta_code AS VARCHAR) AS opta_code,
+        cast(id as varchar) as player_id,
+        cast(code as varchar) as player_code, -- I believe this is the more stable identifier
+        cast(opta_code as varchar) as opta_code,
         has_temporary_code,
         first_name,
         second_name,
         web_name,
         known_name,
-        CAST(region AS VARCHAR) AS country_id, -- Need to figure out how this relates (May be an older version of ISO countries list + british constituent countries in alphabetical order)
+        cast(region as varchar) as country_id, -- Need to figure out how this relates (May be an older version of ISO countries list + british constituent countries in alphabetical order)
         birth_date,
-        CAST(element_type AS VARCHAR) as player_position_id, -- Player position (I think)
+        cast(element_type as varchar) as player_position_id, -- Player position (I think)
         squad_number,
 
         -- Team Information
-        CAST(team AS VARCHAR) AS team_id,
-        CAST(team_code AS VARCHAR) as team_code,
+        cast(team as varchar) as team_id,
+        cast(team_code as varchar) as team_code,
         team_join_date,
 
         -- Price Information
-        now_cost AS now_price,
-        now_cost_rank AS now_price_rank,
-        now_cost_rank_type AS now_price_rank_by_position,
-        cost_change_event AS price_change_gameweek,
-        cost_change_event_fall AS price_change_gameweek_fall,
-        cost_change_start AS price_change_total,
-        cost_change_start_fall AS price_change_total_fall,
+        now_cost as now_price,
+        now_cost_rank as now_price_rank,
+        now_cost_rank_type as now_price_rank_by_position,
+        cost_change_event as price_change_gameweek,
+        cost_change_event_fall as price_change_gameweek_fall,
+        cost_change_start as price_change_total,
+        cost_change_start_fall as price_change_total_fall,
         price_change_percent,
         price_change_hourly_rate,
         -- price_change_projections, -- a struct (Needs either its own table, or to be dropped)
-        price_change_locked_until AS price_change_unlocked_at,
-        price_change_calibrating AS is_price_change_calibrating,
+        price_change_locked_until as price_change_unlocked_at,
+        price_change_calibrating as is_price_change_calibrating,
 
         -- Transfers Information
-        transfers_in AS transfers_in_total,
-        transfers_in_event AS transfers_in_gameweek, 
-        transfers_out AS transfers_out_total,
-        transfers_out_event AS transfers_out_gameweek,
-        can_transact AS is_transferable,
-        can_select AS is_selectable,
+        transfers_in as transfers_in_total,
+        transfers_in_event as transfers_in_gameweek, 
+        transfers_out as transfers_out_total,
+        transfers_out_event as transfers_out_gameweek,
+        can_transact as is_transferable,
+        can_select as is_selectable,
         selected_rank,
-        selected_rank_type AS selected_rank_by_position,
+        selected_rank_type as selected_rank_by_position,
         selected_by_percent,
 
         -- Points
-        event_points AS points_gameweek,
-        total_points AS points_total,
+        event_points as points_gameweek,
+        total_points as points_total,
         bonus as bonus_points,
-        bps AS bonus_points_system_score,
-        CAST(points_per_game AS DOUBLE PRECISION) AS points_per_game,
+        bps as bonus_points_system_score,
+        cast(points_per_game as double precision) as points_per_game,
         points_per_game_rank,
-        points_per_game_rank_type AS points_per_game_rank_by_position,
+        points_per_game_rank_type as points_per_game_rank_by_position,
         
         -- Expected Points (Internal)
-        CAST(ep_next AS DOUBLE PRECISION) AS expected_points_next_gameweek,
-        CAST(ep_this AS DOUBLE PRECISION) AS expected_points_gameweek,
+        cast(ep_next as double precision) as expected_points_next_gameweek,
+        cast(ep_this as double precision) as expected_points_gameweek,
 
         -- Form
-        CAST(form AS DOUBLE PRECISION) AS form,
+        cast(form as double precision) as form,
         form_rank,
-        form_rank_type AS form_rank_by_position,
-        CAST(value_form AS DOUBLE PRECISION) AS value_form ,
-        CAST(value_season AS DOUBLE PRECISION) AS value_season,
+        form_rank_type as form_rank_by_position,
+        cast(value_form as double precision) as value_form ,
+        cast(value_season as double precision) as value_season,
 
 
         -- Dreamteam Information
-        in_dreamteam AS is_dreamteam_member_gameweek,
-        dreamteam_count AS dreamteam_count_total,
+        in_dreamteam as is_dreamteam_member_gameweek,
+        dreamteam_count as dreamteam_count_total,
         
         -- Availability Information
-        status AS availability_status,
+        status as availability_status,
         news,
-        news_added AS news_added_at, -- HAS NO TIMEZONE (MUST FIGURE THIS OUT)
+        news_added as news_added_at, -- HAS NO TIMEZONE (MUST FIGURE THIS OUT)
         -- scout_risks, -- IS A LIST (NEED TO LOOK INTO THIS MORE)
         scout_news_link,
-        chance_of_playing_next_round AS chance_of_playing_next_gameweek,
-        chance_of_playing_this_round AS chance_of_playing_gameweek,
+        chance_of_playing_next_round as chance_of_playing_next_gameweek,
+        chance_of_playing_this_round as chance_of_playing_gameweek,
 
         -- Aggregated Match Statistics
         minutes,
@@ -104,10 +104,10 @@ renamed AS (
         starts,
         
         -- Aggregated Expected Statistics
-        CAST(expected_goals AS DOUBLE PRECISION) AS expected_goals,
-        CAST(expected_assists AS DOUBLE PRECISION) AS expected_assists,
-        CAST(expected_goal_involvements AS DOUBLE PRECISION) AS expected_goal_involvements,
-        CAST(expected_goals_conceded AS DOUBLE PRECISION) AS expected_goals_conceded,
+        cast(expected_goals as double precision) as expected_goals,
+        cast(expected_assists as double precision) as expected_assists,
+        cast(expected_goal_involvements as double precision) as expected_goal_involvements,
+        cast(expected_goals_conceded as double precision) as expected_goals_conceded,
 
         -- Set Piece Information 
         corners_and_indirect_freekicks_order,
@@ -118,18 +118,18 @@ renamed AS (
         --penalties_text, -- Is currently 100% empty strings
 
         -- Advanced Features
-        CAST(influence AS DOUBLE PRECISION) AS influence,
-        CAST(creativity AS DOUBLE PRECISION) AS creativity,
-        CAST(threat AS DOUBLE PRECISION) AS threat,
-        CAST(ict_index AS DOUBLE PRECISION) AS ict_index,
+        cast(influence as double precision) as influence,
+        cast(creativity as double precision) as creativity,
+        cast(threat as double precision) as threat,
+        cast(ict_index as double precision) as ict_index,
         influence_rank,
-        influence_rank_type AS influence_rank_by_position,
+        influence_rank_type as influence_rank_by_position,
         creativity_rank,
-        creativity_rank_type AS creativity_rank_by_position,
+        creativity_rank_type as creativity_rank_by_position,
         threat_rank,
-        threat_rank_type AS threat_rank_by_position,
+        threat_rank_type as threat_rank_by_position,
         ict_index_rank,
-        ict_index_rank_type AS ict_index_rank_by_position,
+        ict_index_rank_type as ict_index_rank_by_position,
         
         -- Per 90 Game Statistics
         expected_goals_per_90,
@@ -144,7 +144,7 @@ renamed AS (
 
         -- Other Columns
         --photo, -- useless column (is just a jpg file (eg 154561.jpg))
-        removed AS is_removed,
+        removed as is_removed,
         special as is_special, -- No idea what this means (Currently no players with "special" = True)
         
     from bootstrap_static_elements
