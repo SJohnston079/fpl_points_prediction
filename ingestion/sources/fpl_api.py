@@ -113,7 +113,7 @@ def prepare_batch_manifest(batch_id, source_name):
 def orchestrator(source_name):
 
     # 0) Generate Batch_id (currently hard coding)
-    batch_id = 1
+    batch_id = 4
     batch_name = f"batch_{batch_id}"
 
     # 1) Get batch manifest schema
@@ -123,36 +123,40 @@ def orchestrator(source_name):
     )
     
     # 2) Extract Data
-    file_name = 'bootstrap_static'
-    file_identifier = 'bootstrap-static'
-    url = f'{fpl_api_base}/{file_identifier}/'
+    # Will be moved into a config file specifying the downloads in future
+    files = [
+        {"name": "bootstrap_static", "url": f"{fpl_api_base}/bootstrap-static"},
+        {"name": "fixtures", "url": f"{fpl_api_base}/fixtures/"}
+    ]
 
     # LOOP
-    # 2a) API Request
-    api_result = perform_api_request(url)
+    for file in files:
 
-    # 2b) Parse API Request
-    response_content = api_result.response.content
-    file_metadata = build_file_metadata(
-        api_result=api_result,
-        file_name=file_name
-    )
+        # 2a) API Request
+        api_result = perform_api_request(file['url'])
 
-    # checking it is valid json
-    json.loads(response_content)
+        # 2b) Parse API Request
+        response_content = api_result.response.content
+        file_metadata = build_file_metadata(
+            api_result=api_result,
+            file_name=file['name']
+        )
 
-    # 2c) Save File Onto Disk
-    file_path = prepare_file_path(
-        source_name = source_name,
-        batch_name = batch_name,
-        file_name = f'{file_name}.json'
-    )
+        # checking it is valid json
+        json.loads(response_content)
 
-    with open(file_path, 'wb') as f:
-        f.write(response_content)
+        # 2c) Save File Onto Disk
+        file_path = prepare_file_path(
+            source_name = source_name,
+            batch_name = batch_name,
+            file_name = f'{file['name']}.json'
+        )
 
-    # 2d) Append File Metadata to Manifest
-    manifest_dict['file_log'].append(file_metadata)
+        with open(file_path, 'wb') as f:
+            f.write(response_content)
+
+        # 2d) Append File Metadata to Manifest
+        manifest_dict['file_log'].append(file_metadata)
 
     # 3) Finalise manifest (add the complete time)
     completed_at = datetime.now(tz=timezone.utc)

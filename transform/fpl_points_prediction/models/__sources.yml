@@ -1,10 +1,11 @@
 sources:
   - name: fpl_api
     description: One output file from FPL API. Is a json file, that contains information for multiple separate tables
-    meta: 
-      external_location: "{{ env_var('FPL_POINTS_PREDICTION_PROJECT_PATH') }}/data/raw/fpl_api/batch_3/bootstrap_static.json"
     tables:
       - name: bootstrap_static
+        config:
+          meta: 
+            external_location: "{{ env_var('FPL_POINTS_PREDICTION_PROJECT_PATH') }}/data/raw/fpl_api/batch_4/bootstrap_static.json"
         description: |
           The bootstrap_static JSON file is a heavily nested data structure containing multiple distinct tables.
           Tables:
@@ -18,3 +19,11 @@ sources:
             - phases: ...
             - chips: ...
             - total_players: ...
+        
+      - name: fixtures
+        config:
+          meta: 
+            external_location: "{{ env_var('FPL_POINTS_PREDICTION_PROJECT_PATH') }}/data/raw/fpl_api/batch_4/fixtures.json"
+        description: |
+          The fixtures JSON file contains information on all fixtures for the current FPL season, including ones 
+          already played, in progress, and scheduled for the future

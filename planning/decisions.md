@@ -45,3 +45,5 @@
 2026-11-30: fantasy_team, is the terminology used to refer to a particular FPL team (NOT a real life premier league team)
 
 2026-11-30: Leaning towards ingesting the fixtures table next, to understand how data needs to be processed for inference. Not yet confirmed.
+
+2026-12-07: OPEN, how dbt gets the batch id and reads raw JSON. Deferred, with batch_4 hardcoded in the bootstrap_static source for now. The core question is whether a dbt run processes one batch passed in by the orchestrator, or rebuilds from all valid batches in raw with batch_id as a column. The second fits the rule that the warehouse must be regenerable from raw. Loading options are 1) keep the dbt-duckdb external source reading files in place, with a path or glob, 2) an orchestrator task loads raw into a DuckDB table with batch_id added, 3) a dbt macro finds batches with a manifest.json. If an id is passed it would go via --vars or env_var. Revisit when the staging unique key batch identifier is tackled, or at Phase 4.
