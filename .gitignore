@@ -30,6 +30,7 @@ transform/**/logs/
 
 # --- Notebooks ---
 .ipynb_checkpoints/
+notebooks/
 
 # --- OS / editor ---
 .DS_Store
